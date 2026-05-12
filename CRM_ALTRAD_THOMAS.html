@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CRM ALTRAD ARNHOLDT — Thomas de Vaulchier</title>
+<style>
+:root{
+  --red:#CC0000;--navy:#1A3764;
+  --bg:#0f172a;--bg2:#1e293b;--bg3:#334155;
+  --text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;
+  --border:#334155;--border2:#475569;
+  --green:#10b981;--blue:#3b82f6;--yellow:#f59e0b;--danger:#ef4444;
+  --green-bg:rgba(16,185,129,.15);--blue-bg:rgba(59,130,246,.15);
+  --yellow-bg:rgba(245,158,11,.15);--danger-bg:rgba(239,68,68,.15);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,sans-serif;font-size:14px;min-height:100vh;}
+a{color:inherit;text-decoration:none;}
+
+/* TOPBAR */
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:10px 20px;border-bottom:2px solid var(--red);background:var(--bg);position:sticky;top:0;z-index:50;flex-wrap:wrap;gap:8px;}
+.brand{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:500;}
+.brand-sub{font-size:11px;color:var(--text3);}
+.nav{display:flex;gap:2px;background:var(--bg2);border-radius:8px;padding:3px;flex-wrap:wrap;}
+.nb{border:none;background:transparent;padding:7px 13px;border-radius:6px;font-size:12px;cursor:pointer;color:var(--text2);font-family:inherit;transition:all .15s;white-space:nowrap;}
+.nb.active{background:var(--bg);color:var(--text);font-weight:500;border:0.5px solid var(--border2);}
+.nb:hover:not(.active){color:var(--text);}
+
+/* GC BAR */
+.gcbar{display:flex;align-items:center;gap:10px;padding:9px 20px;background:var(--bg2);border-bottom:0.5px solid var(--border);flex-wrap:wrap;font-size:12px;}
+.gc-dot{width:8px;height:8px;border-radius:50%;background:var(--border2);flex-shrink:0;display:inline-block;}
+.gc-dot.on{background:var(--green);}
+
+/* PAGES */
+.page{display:none;padding:20px;max-width:1200px;margin:0 auto;}
+.page.active{display:block;}
+
+/* KPI GRID */
+.kg{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:18px;}
+.kc{background:var(--bg2);border-radius:8px;padding:12px 14px;}
+.kl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px;}
+.kv{font-size:20px;font-weight:500;}
+.kv.red{color:var(--red);}.kv.green{color:var(--green);}.kv.blue{color:var(--blue);}
+
+/* SECTION HEADER */
+.sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px;}
+.st{font-size:14px;font-weight:500;}
+
+/* TABLE */
+.tw{overflow-x:auto;border:0.5px solid var(--border);border-radius:10px;margin-bottom:16px;}
+table{width:100%;border-collapse:collapse;font-size:12px;min-width:500px;}
+th{padding:9px 12px;text-align:left;font-size:10px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;border-bottom:0.5px solid var(--border);background:var(--bg2);}
+td{padding:9px 12px;border-bottom:0.5px solid var(--border);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(255,255,255,.02);}
+
+/* BADGES */
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:500;}
+.b-blue{background:var(--blue-bg);color:var(--blue);}
+.b-yellow{background:var(--yellow-bg);color:var(--yellow);}
+.b-red{background:var(--danger-bg);color:var(--danger);}
+.b-green{background:var(--green-bg);color:var(--green);}
+.b-gray{background:rgba(255,255,255,.07);color:var(--text2);}
+
+/* BUTTONS */
+.btn{border:0.5px solid var(--border2);background:transparent;color:var(--text);padding:6px 14px;border-radius:7px;font-size:12px;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:5px;transition:all .12s;}
+.btn:hover{background:var(--bg2);}
+.btn-p{background:var(--red);color:#fff;border:none;padding:7px 14px;border-radius:7px;font-size:12px;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:5px;}
+.btn-p:hover{opacity:.88;}
+.btn-s{background:transparent;border:0.5px solid var(--border);color:var(--text3);padding:3px 9px;border-radius:5px;font-size:11px;cursor:pointer;font-family:inherit;transition:all .12s;}
+.btn-s:hover{background:var(--bg2);color:var(--text);}
+
+/* ALERTS */
+.alert{padding:10px 14px;border-radius:8px;font-size:12px;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+.alert-d{background:var(--danger-bg);color:#fca5a5;border:0.5px solid rgba(239,68,68,.3);}
+.alert-w{background:var(--yellow-bg);color:#fcd34d;border:0.5px solid rgba(245,158,11,.3);}
+.alert-i{background:var(--blue-bg);color:#93c5fd;border:0.5px solid rgba(59,130,246,.3);}
+
+/* MODAL */
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:200;align-items:flex-start;justify-content:center;padding-top:40px;overflow-y:auto;}
+.modal-bg.open{display:flex;}
+.modal{background:var(--bg2);border:0.5px solid var(--border2);border-radius:12px;padding:24px;width:100%;max-width:520px;margin:0 16px 60px;}
+.mt{font-size:15px;font-weight:500;margin-bottom:18px;}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+.ff{display:flex;flex-direction:column;gap:4px;margin-bottom:4px;}
+.fl{font-size:11px;color:var(--text3);}
+.fi,.fs,.fta{width:100%;padding:7px 10px;border:0.5px solid var(--border2);border-radius:7px;background:var(--bg);color:var(--text);font-size:12px;font-family:inherit;box-sizing:border-box;outline:none;}
+.fi:focus,.fs:focus,.fta:focus{border-color:var(--red);}
+.fta{resize:vertical;min-height:65px;}
+.mf{display:flex;gap:8px;justify-content:flex-end;margin-top:16px;padding-top:14px;border-top:0.5px solid var(--border);}
+
+/* DETAIL SECTIONS */
+.ds{background:var(--bg2);border-radius:8px;padding:14px;margin-bottom:12px;}
+.ds-t{font-size:10px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;display:flex;align-items:center;justify-content:space-between;}
+.dr{display:flex;justify-content:space-between;align-items:flex-start;padding:5px 0;border-bottom:0.5px solid var(--border);font-size:12px;gap:12px;}
+.dr:last-child{border-bottom:none;}
+.dl{color:var(--text3);flex-shrink:0;}
+.dv{font-weight:500;text-align:right;}
+
+/* FACTURATION */
+.fac-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:0.5px solid var(--border);font-size:12px;}
+.fac-row:last-child{border-bottom:none;}
+.fac-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0;}
+.fac-dot.paye{background:var(--green);}
+.fac-dot.attente{background:var(--yellow);}
+.fac-dot.todo{background:var(--border2);}
+
+/* PROGRESS */
+.pb-w{height:5px;background:var(--border);border-radius:3px;overflow:hidden;width:70px;display:inline-block;}
+.pb{height:100%;border-radius:3px;background:var(--green);transition:width .3s;}
+
+/* INCIDENT */
+.inc-card{border:0.5px solid rgba(239,68,68,.4);border-radius:7px;padding:10px;margin-bottom:7px;background:var(--danger-bg);}
+.inc-t{font-size:12px;font-weight:500;color:#fca5a5;margin-bottom:3px;}
+
+/* TODOS */
+.todo-card{border:0.5px solid var(--border);border-radius:10px;padding:13px 15px;margin-bottom:9px;background:var(--bg2);border-left-width:3px;transition:opacity .2s;}
+.todo-card.fait{opacity:.5;}
+.todo-cb{width:22px;height:22px;border-radius:50%;cursor:pointer;flex-shrink:0;border:2px solid var(--border2);background:transparent;display:flex;align-items:center;justify-content:center;font-size:11px;color:#fff;transition:all .15s;}
+.todo-cb.doing{border-color:var(--blue);color:var(--blue);}
+.todo-cb.done{border-color:var(--green);background:var(--green);}
+.todo-title{font-size:13px;font-weight:500;}
+.todo-title.done-txt{text-decoration:line-through;color:var(--text3);}
+.todo-meta{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:var(--text3);margin-top:6px;}
+.todo-actions{display:flex;gap:6px;margin-top:9px;flex-wrap:wrap;}
+.filter-bar{display:flex;gap:5px;flex-wrap:wrap;}
+.filt{padding:4px 12px;border-radius:20px;font-size:11px;cursor:pointer;border:0.5px solid var(--border);background:transparent;color:var(--text3);font-family:inherit;transition:all .12s;}
+.filt:hover{color:var(--text);}
+.filt.active{background:var(--danger-bg);color:#fca5a5;border-color:rgba(239,68,68,.4);}
+
+/* AUTOCOMPLETE */
+.ac-wrap{position:relative;}
+.ac-list{position:absolute;top:100%;left:0;right:0;background:var(--bg2);border:0.5px solid var(--border2);border-radius:8px;z-index:300;max-height:180px;overflow-y:auto;box-shadow:0 8px 24px rgba(0,0,0,.5);display:none;}
+.ac-item{padding:8px 11px;cursor:pointer;border-bottom:0.5px solid var(--border);font-size:12px;}
+.ac-item:last-child{border-bottom:none;}
+.ac-item:hover{background:rgba(255,255,255,.05);}
+.ac-n{font-weight:500;}
+.ac-d{font-size:10px;color:var(--text3);margin-top:1px;}
+
+/* ANALYTICS */
+.sub-tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap;}
+.sub-tab{padding:5px 14px;border-radius:20px;font-size:12px;cursor:pointer;border:0.5px solid var(--border);background:transparent;color:var(--text3);font-family:inherit;transition:all .12s;}
+.sub-tab:hover{color:var(--text);}
+.sub-tab.active{background:rgba(204,0,0,.15);color:#ff6b6b;border-color:rgba(204,0,0,.4);font-weight:500;}
+
+/* SEPARATOR */
+.sep{border-top:0.5px solid var(--border);padding-top:12px;margin-top:8px;}
+.sep-lbl{font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;}
+
+/* CONTACTS */
+.contact-card{background:var(--bg2);border:0.5px solid var(--border);border-radius:10px;padding:11px 14px;display:flex;align-items:center;gap:12px;margin-bottom:7px;}
+.contact-av{width:36px;height:36px;border-radius:50%;background:rgba(59,130,246,.2);display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;color:var(--blue);flex-shrink:0;}
+
+@media(max-width:600px){
+  .topbar{padding:10px;}.nav{gap:1px;}.nb{padding:5px 8px;font-size:11px;}
+  .fg{grid-template-columns:1fr;}.page{padding:12px;}
+}
+</style>
+</head>
+<body>
+
+<div id="app">
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="brand">
+      <span style="color:var(--red);font-size:18px">🏗️</span>
+      ALTRAD ARNHOLDT
+      <span class="brand-sub">Thomas de Vaulchier</span>
+    </div>
+    <nav class="nav">
+      <button class="nb active" onclick="nav('pipeline')" id="nb-pipeline">📋 Pipeline</button>
+      <button class="nb" onclick="nav('chantiers')" id="nb-chantiers">🏗️ Chantiers</button>
+      <button class="nb" onclick="nav('todos')" id="nb-todos">✅ Tâches</button>
+      <button class="nb" onclick="nav('contacts')" id="nb-contacts">👤 Contacts</button>
+      <button class="nb" onclick="nav('analytics')" id="nb-analytics">📊 Analytics</button>
+    </nav>
+  </div>
+
+  <!-- GOOGLE BAR -->
+  <div class="gcbar">
+    <span class="gc-dot" id="gc-dot"></span>
+    <span id="gc-txt" style="color:var(--text3)">Google Contacts non connecté</span>
+    <button class="btn" id="gc-btn" onclick="gcAuth()" style="font-size:11px;padding:4px 10px">🔗 Connecter Google Contacts</button>
+    <button class="btn" id="gc-sync" onclick="gcSync()" style="display:none;font-size:11px;padding:4px 10px">↻ Synchroniser</button>
+    <button class="btn" id="gc-dis" onclick="gcDisconnect()" style="display:none;font-size:11px;padding:4px 10px;color:var(--danger)">✕ Déconnecter</button>
+    <span id="gc-count" style="font-size:11px;color:var(--text3);display:none"></span>
+  </div>
+
+  <div class="page active" id="page-pipeline"></div>
+  <div class="page" id="page-chantiers"></div>
+  <div class="page" id="page-todos"></div>
+  <div class="page" id="page-contacts"></div>
+  <div class="page" id="page-analytics"></div>
+</div>
+
+<!-- MODAL DEVIS -->
+<div class="modal-bg" id="mod-devis">
+  <div class="modal">
+    <div class="mt">📋 Nouveau devis</div>
+    <div class="fg">
+      <div class="ff"><label class="fl">Client</label><div class="ac-wrap"><input class="fi" id="d-client" placeholder="Chercher un contact..." autocomplete="off" oninput="ac(this,'ac-d')" onfocus="ac(this,'ac-d')"><div class="ac-list" id="ac-d"></div></div></div>
+      <div class="ff"><label class="fl">Contact / interlocuteur</label><input class="fi" id="d-contact"></div>
+      <div class="ff"><label class="fl">Email</label><input class="fi" id="d-email" type="email"></div>
+      <div class="ff"><label class="fl">Téléphone</label><input class="fi" id="d-tel"></div>
+      <div class="ff"><label class="fl">Type de prestation</label>
+        <select class="fs" id="d-type">
+          <option>Façade 0.70m</option><option>Façade 1.00m</option><option>Façade 1.50m</option>
+          <option>Multidirectionnel</option><option>Escalier chantier</option><option>Escalier public</option>
+          <option>Plateforme</option><option>Étaiement</option><option>Pendulaire</option>
+          <option>Pont / intrados</option><option>Monte-matériaux</option><option>Autre</option>
+        </select>
+      </div>
+      <div class="ff"><label class="fl">Montant HT (€)</label><input class="fi" id="d-montant" type="number"></div>
+      <div class="ff"><label class="fl">Date d'envoi</label><input class="fi" id="d-date" type="date"></div>
+      <div class="ff"><label class="fl">Statut</label>
+        <select class="fs" id="d-statut">
+          <option>Neuf</option><option>Suivi</option><option>À relancer</option>
+          <option>Gagné</option><option>Perdu</option><option>Suspendu</option>
+        </select>
+      </div>
+      <div class="ff"><label class="fl">Durée location (jours)</label><input class="fi" id="d-duree" type="number" value="30"></div>
+      <div class="ff"><label class="fl">Dernière relance</label><input class="fi" id="d-relance" placeholder="10/05 — Appel"></div>
+    </div>
+    <div class="ff" style="margin-top:4px"><label class="fl">Notes</label><textarea class="fta" id="d-notes"></textarea></div>
+    <div class="mf">
+      <button class="btn" onclick="closeM('mod-devis')">Annuler</button>
+      <button class="btn-p" onclick="saveDevis()">✓ Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CHANTIER -->
+<div class="modal-bg" id="mod-chantier">
+  <div class="modal">
+    <div class="mt">🏗️ Nouveau chantier</div>
+    <div class="fg">
+      <div class="ff"><label class="fl">Client</label><div class="ac-wrap"><input class="fi" id="c-client" placeholder="Chercher un contact..." autocomplete="off" oninput="ac(this,'ac-c')" onfocus="ac(this,'ac-c')"><div class="ac-list" id="ac-c"></div></div></div>
+      <div class="ff"><label class="fl">Type</label>
+        <select class="fs" id="c-type">
+          <option>Façade 0.70m</option><option>Façade 1.00m</option><option>Multidirectionnel</option>
+          <option>Escalier chantier</option><option>Plateforme</option><option>Étaiement</option><option>Autre</option>
+        </select>
+      </div>
+      <div class="ff"><label class="fl">Montant HT signé (€)</label><input class="fi" id="c-montant" type="number"></div>
+      <div class="ff"><label class="fl">Coût direct estimé (€)</label><input class="fi" id="c-cout" type="number"></div>
+      <div class="ff"><label class="fl">Date montage</label><input class="fi" id="c-montage" type="date"></div>
+      <div class="ff"><label class="fl">Date démontage</label><input class="fi" id="c-demontage" type="date"></div>
+      <div class="ff"><label class="fl">Chef d'équipe</label><input class="fi" id="c-equipe" placeholder="Yannick, Florian..."></div>
+      <div class="ff"><label class="fl">Mode facturation</label>
+        <select class="fs" id="c-factmode">
+          <option>Montage + Location + Transport</option><option>Acompte + Solde</option>
+          <option>Acompte + Situations + Solde</option><option>Situation unique</option>
+        </select>
+      </div>
+    </div>
+    <div class="ff" style="margin-top:4px"><label class="fl">Notes</label><textarea class="fta" id="c-notes"></textarea></div>
+    <div class="mf">
+      <button class="btn" onclick="closeM('mod-chantier')">Annuler</button>
+      <button class="btn-p" onclick="saveChantier()">✓ Créer le chantier</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL TODO -->
+<div class="modal-bg" id="mod-todo">
+  <div class="modal">
+    <div class="mt">✅ Nouvelle tâche</div>
+    <div class="ff"><label class="fl">Titre *</label><input class="fi" id="t-titre" placeholder="Ex: Relancer NGE Bordeaux — Façade 0.70m"></div>
+    <div class="fg">
+      <div class="ff"><label class="fl">Type</label>
+        <select class="fs" id="t-type">
+          <option>Relance devis</option><option>Appel client</option><option>Envoi devis</option>
+          <option>Suivi chantier</option><option>Administratif</option><option>Autre</option>
+        </select>
+      </div>
+      <div class="ff"><label class="fl">Priorité</label>
+        <select class="fs" id="t-prio"><option>Haute</option><option selected>Moyenne</option><option>Basse</option></select>
+      </div>
+      <div class="ff"><label class="fl">Statut</label>
+        <select class="fs" id="t-statut"><option>À faire</option><option>En cours</option><option>Fait</option></select>
+      </div>
+      <div class="ff"><label class="fl">Échéance</label><input class="fi" id="t-ech" type="date"></div>
+    </div>
+    <div class="sep">
+      <div class="sep-lbl">Contact associé</div>
+      <div class="fg">
+        <div class="ff"><label class="fl">Nom du contact</label><div class="ac-wrap"><input class="fi" id="t-contact" placeholder="Chercher..." autocomplete="off" oninput="ac(this,'ac-t')" onfocus="ac(this,'ac-t')"><div class="ac-list" id="ac-t"></div></div></div>
+        <div class="ff"><label class="fl">Téléphone</label><input class="fi" id="t-tel" placeholder="06 XX XX XX XX"></div>
+        <div class="ff" style="grid-column:1/-1"><label class="fl">Email</label><input class="fi" id="t-email" type="email"></div>
+      </div>
+    </div>
+    <div class="ff"><label class="fl">Devis lié</label><input class="fi" id="t-devis" placeholder="Ex: Façade 0.70m — 18 500€"></div>
+    <div class="ff"><label class="fl">Notes</label><textarea class="fta" id="t-notes" placeholder="Contexte, points à aborder..."></textarea></div>
+    <div class="mf">
+      <button class="btn" onclick="closeM('mod-todo')">Annuler</button>
+      <button class="btn-p" onclick="saveTodo()">✓ Créer la tâche</button>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const CLIENT_ID='450811299903-0v8p6ts4nnobj2p8k8np1m30qko4mh7q.apps.googleusercontent.com';
+const $=id=>document.getElementById(id);
+const fmt=n=>new Intl.NumberFormat('fr-FR',{style:'currency',currency:'EUR',maximumFractionDigits:0}).format(n);
+const dSince=d=>Math.round((Date.now()-new Date(d))/86400000);
+const today=()=>new Date().toISOString().slice(0,10);
+const inits=n=>n.split(' ').map(w=>w[0]||'').join('').toUpperCase().slice(0,2);
+const PRIO_COLOR={Haute:'#ef4444',Moyenne:'#f59e0b',Basse:'#10b981'};
+
+let S={
+  devis:[
+    {id:1,client:'NGE Bordeaux',contact:'Julien Marre',email:'j.marre@nge.fr',tel:'05 56 XX XX XX',type:'Façade 0.70m',montant:18500,date:'2026-04-28',statut:'À relancer',duree:45,relance:'05/05 — Email',notes:'En attente bon de commande'},
+    {id:2,client:'Bouygues TP',contact:'Marc Lemaire',email:'',tel:'',type:'Multidirectionnel',montant:12300,date:'2026-05-03',statut:'Suivi',duree:30,relance:'10/05 — Appel',notes:''},
+    {id:3,client:'Vinci Construction',contact:'Éric Duval',email:'',tel:'',type:'Escalier public',montant:7800,date:'2026-05-07',statut:'Neuf',duree:60,relance:'',notes:'Bordeaux centre'},
+    {id:4,client:'Gironde Habitat',contact:'Sophie Bernard',email:'',tel:'',type:'Façade 1.00m',montant:9400,date:'2026-04-15',statut:'Gagné',duree:30,relance:'',notes:'BC reçu'},
+  ],
+  chantiers:[
+    {id:101,client:'Gironde Habitat',type:'Façade 1.00m',montant:9400,cout:3800,montage:'2026-05-10',demontage:'2026-06-15',equipe:'Yannick + 2 monteurs',factmode:'Montage + Location + Transport',notes:'Accès rue étroite',statut:'En cours',facturations:[{label:'Montage & transport',montant:4200,statut:'payé'},{label:'Location 30j',montant:3800,statut:'en attente'},{label:'Démontage',montant:1400,statut:'à facturer'}],incidents:[],prolongations:[]},
+    {id:102,client:'Mairie Mérignac',type:'Escalier public',montant:14200,cout:5900,montage:'2026-04-01',demontage:'2026-05-30',equipe:'Florian + 3 monteurs',factmode:'Acompte + Solde',notes:'ERP — réception organisme',statut:'En cours',facturations:[{label:'Acompte 40%',montant:5680,statut:'payé'},{label:'Solde 60%',montant:8520,statut:'à facturer'}],incidents:[{date:'2026-04-12',type:'Non-conformité EPI',desc:'Ouvrier sans casque — briefing sécurité effectué',photo:null}],prolongations:[]},
+  ],
+  todos:[
+    {id:201,titre:'Relancer NGE Bordeaux — Façade 0.70m',type:'Relance devis',priorite:'Haute',statut:'À faire',echeance:'2026-05-13',contact:'Julien Marre',email:'j.marre@nge.fr',tel:'05 56 XX XX XX',devisLie:'Façade 0.70m — 18 500€',notes:'Devis envoyé le 28/04 — pas de retour',creeLe:'2026-05-10'},
+    {id:202,titre:'Appel Bouygues TP — suivi devis',type:'Appel client',priorite:'Moyenne',statut:'À faire',echeance:'2026-05-14',contact:'Marc Lemaire',email:'',tel:'',devisLie:'Multidirectionnel — 12 300€',notes:'',creeLe:'2026-05-10'},
+    {id:203,titre:'Envoyer complément technique Vinci',type:'Envoi devis',priorite:'Basse',statut:'En cours',echeance:'2026-05-20',contact:'Éric Duval',email:'',tel:'',devisLie:'Escalier public — 7 800€',notes:'Attendre validation interne',creeLe:'2026-05-09'},
+  ],
+  contacts:[],
+  gcToken:null,gcConnected:false,
+  currentChantier:null,chantierView:'list',
+  nextId:300,objectif:120000,
+  todoFilter:'Tous',anTab:'ca',
+};
+
+function badge(s){const m={Neuf:'b-blue',Suivi:'b-yellow','À relancer':'b-red',Gagné:'b-green',Perdu:'b-gray',Suspendu:'b-gray','En cours':'b-blue',Terminé:'b-green','À faire':'b-gray','En cours2':'b-blue',Fait:'b-green'};return `<span class="badge ${m[s]||'b-gray'}">${s}</span>`;}
+
+// ─── NAV ────────────────────────────────────────────
+function nav(p){
+  document.querySelectorAll('.page').forEach(el=>el.classList.remove('active'));
+  document.querySelectorAll('.nb').forEach(el=>el.classList.remove('active'));
+  $('page-'+p).classList.add('active');$('nb-'+p).classList.add('active');
+  if(p==='pipeline')renderPipeline();
+  if(p==='chantiers'){S.chantierView='list';renderChantiers();}
+  if(p==='todos')renderTodos();
+  if(p==='contacts')renderContacts();
+  if(p==='analytics')renderAnalytics();
+  updateBadge();
+}
+function openM(id){$(id).classList.add('open');}
+function closeM(id){$(id).classList.remove('open');}
+
+// ─── PIPELINE ───────────────────────────────────────
+function renderPipeline(){
+  const actifs=S.devis.filter(d=>!['Gagné','Perdu'].includes(d.statut));
+  const pip=actifs.reduce((s,d)=>s+d.montant,0);
+  const gagnes=S.devis.filter(d=>d.statut==='Gagné').length;
+  const taux=S.devis.length?Math.round(gagnes/S.devis.length*100):0;
+  const rel=actifs.filter(d=>d.statut==='À relancer').length;
+  const vieux=actifs.filter(d=>dSince(d.date)>14);
+  let h=`<div class="kg">
+    <div class="kc"><div class="kl">Devis actifs</div><div class="kv">${actifs.length}</div></div>
+    <div class="kc"><div class="kl">Pipeline HT</div><div class="kv red">${fmt(pip)}</div></div>
+    <div class="kc"><div class="kl">Taux de réussite</div><div class="kv blue">${taux}%</div></div>
+    <div class="kc"><div class="kl">À relancer</div><div class="kv" style="color:${rel>0?'var(--danger)':'inherit'}">${rel}</div></div>
+  </div>`;
+  if(rel>0)h+=`<div class="alert alert-d">⚠️ ${rel} devis à relancer</div>`;
+  if(vieux.length)h+=`<div class="alert alert-w">⏱ ${vieux.length} devis sans réponse depuis plus de 14 jours</div>`;
+  h+=`<div class="sh"><span class="st">Devis en cours</span><button class="btn-p" onclick="openM('mod-devis')">+ Nouveau devis</button></div>
+  <div class="tw"><table><thead><tr><th>Client</th><th>Type</th><th>Montant HT</th><th>Envoyé</th><th>Jours</th><th>Statut</th><th>Relance</th><th></th></tr></thead><tbody>`;
+  S.devis.forEach(d=>{
+    const j=dSince(d.date);
+    h+=`<tr>
+      <td><div style="font-weight:500">${d.client}</div><div style="font-size:11px;color:var(--text3)">${d.contact}${d.tel?' · '+d.tel:''}</div></td>
+      <td style="color:var(--text2)">${d.type}</td>
+      <td style="font-weight:500">${fmt(d.montant)}</td>
+      <td style="font-size:11px;color:var(--text3)">${d.date}</td>
+      <td style="color:${j>14?'var(--danger)':j>7?'var(--yellow)':'var(--text3)'}">${j}j</td>
+      <td>${badge(d.statut)}</td>
+      <td style="font-size:11px;color:var(--text3)">${d.relance||'—'}</td>
+      <td style="display:flex;gap:4px;flex-wrap:wrap;align-items:center">
+        <button class="btn-s" onclick="cycleStatut(${d.id})">✏️</button>
+        ${d.statut==='Gagné'?`<button class="btn-s" style="color:var(--green)" onclick="prefillChantier(${d.id})">→ Chantier</button>`:''}
+        ${!['Gagné','Perdu'].includes(d.statut)?`<button class="btn-s" style="color:var(--yellow)" onclick="createRelance(${d.id})">+ Relance</button>`:''}
+      </td>
+    </tr>`;
+  });
+  h+=`</tbody></table></div>`;
+  $('page-pipeline').innerHTML=h;
+}
+
+function cycleStatut(id){
+  const s=['Neuf','Suivi','À relancer','Gagné','Perdu','Suspendu'];
+  const d=S.devis.find(x=>x.id===id);if(!d)return;
+  d.statut=s[(s.indexOf(d.statut)+1)%s.length];renderPipeline();
+}
+function prefillChantier(id){
+  const d=S.devis.find(x=>x.id===id);if(!d)return;
+  $('c-client').value=d.client;$('c-type').value=d.type;$('c-montant').value=d.montant;
+  openM('mod-chantier');
+}
+function saveDevis(){
+  const client=$('d-client').value;if(!client)return;
+  S.devis.push({id:S.nextId++,client,contact:$('d-contact').value,email:$('d-email').value,tel:$('d-tel').value,type:$('d-type').value,montant:parseFloat($('d-montant').value)||0,date:$('d-date').value||today(),statut:$('d-statut').value,duree:parseInt($('d-duree').value)||30,relance:$('d-relance').value,notes:$('d-notes').value});
+  closeM('mod-devis');['d-client','d-contact','d-email','d-tel','d-montant','d-relance','d-notes'].forEach(id=>$(id).value='');
+  renderPipeline();
+}
+
+// ─── CHANTIERS ──────────────────────────────────────
+function renderChantiers(){
+  if(S.chantierView==='detail'&&S.currentChantier){renderDetail(S.currentChantier);return;}
+  const ca=S.chantiers.reduce((s,c)=>s+c.montant,0);
+  const marge=S.chantiers.reduce((s,c)=>s+(c.montant-c.cout),0);
+  const inc=S.chantiers.reduce((s,c)=>s+c.incidents.length,0);
+  let h=`<div class="kg">
+    <div class="kc"><div class="kl">Actifs</div><div class="kv">${S.chantiers.filter(c=>c.statut==='En cours').length}</div></div>
+    <div class="kc"><div class="kl">CA chantiers</div><div class="kv red">${fmt(ca)}</div></div>
+    <div class="kc"><div class="kl">Marge estimée</div><div class="kv green">${fmt(marge)}</div></div>
+    <div class="kc"><div class="kl">Incidents</div><div class="kv" style="color:${inc>0?'var(--danger)':'inherit'}">${inc}</div></div>
+  </div>
+  <div class="sh"><span class="st">Chantiers actifs</span><button class="btn-p" onclick="openM('mod-chantier')">+ Nouveau chantier</button></div>
+  <div class="tw"><table><thead><tr><th>Client</th><th>Type</th><th>Montant</th><th>Montage</th><th>Démontage</th><th>Facturation</th><th>Statut</th><th></th></tr></thead><tbody>`;
+  S.chantiers.forEach(c=>{
+    const paye=c.facturations.filter(f=>f.statut==='payé').reduce((s,f)=>s+f.montant,0);
+    const pct=c.montant?Math.round(paye/c.montant*100):0;
+    h+=`<tr>
+      <td style="font-weight:500">${c.client}</td>
+      <td style="color:var(--text2)">${c.type}</td>
+      <td style="font-weight:500">${fmt(c.montant)}</td>
+      <td style="font-size:11px;color:var(--text3)">${c.montage}</td>
+      <td style="font-size:11px;color:var(--text3)">${c.demontage}</td>
+      <td><div class="pb-w"><div class="pb" style="width:${pct}%"></div></div><div style="font-size:10px;color:var(--text3);margin-top:2px">${pct}% encaissé</div></td>
+      <td>${badge(c.statut)}</td>
+      <td><button class="btn-s" onclick="openDetail(${c.id})">Détail →</button></td>
+    </tr>`;
+  });
+  h+=`</tbody></table></div>`;
+  $('page-chantiers').innerHTML=h;
+}
+
+function openDetail(id){S.currentChantier=id;S.chantierView='detail';renderDetail(id);}
+
+function renderDetail(id){
+  const c=S.chantiers.find(x=>x.id===id);if(!c)return;
+  const marge=c.montant-c.cout;
+  const tauxM=c.montant?Math.round(marge/c.montant*100):0;
+  const paye=c.facturations.filter(f=>f.statut==='payé').reduce((s,f)=>s+f.montant,0);
+  const incH=c.incidents.length?c.incidents.map(i=>`<div class="inc-card"><div class="inc-t">⚠️ ${i.type} — ${i.date}</div><div style="font-size:12px">${i.desc}</div></div>`).join(''):`<div style="font-size:12px;color:var(--text3)">Aucun incident enregistré</div>`;
+  const prolH=c.prolongations.length?c.prolongations.map(p=>`<div class="dr"><span class="dl">${p.date}</span><span class="dv">${fmt(p.montant)} — ${p.motif}</span></div>`).join(''):`<div style="font-size:12px;color:var(--text3)">Aucune prolongation</div>`;
+  let h=`<button class="btn" onclick="S.chantierView='list';renderChantiers()" style="margin-bottom:14px">← Retour</button>
+  <div style="display:flex;align-items:baseline;gap:10px;margin-bottom:16px"><h2 style="font-size:18px;font-weight:500">${c.client}</h2>${badge(c.statut)}</div>
+  <div class="kg">
+    <div class="kc"><div class="kl">Montant signé</div><div class="kv red">${fmt(c.montant)}</div></div>
+    <div class="kc"><div class="kl">Marge brute</div><div class="kv green">${fmt(marge)} (${tauxM}%)</div></div>
+    <div class="kc"><div class="kl">Encaissé</div><div class="kv">${fmt(paye)}</div></div>
+    <div class="kc"><div class="kl">Reste à facturer</div><div class="kv">${fmt(c.montant-paye)}</div></div>
+  </div>
+  <div class="ds"><div class="ds-t">Informations chantier</div>
+    ${[['Type',c.type],['Équipe',c.equipe||'—'],['Date montage',c.montage],['Démontage prévu',c.demontage],['Mode facturation',c.factmode],c.notes?['Notes',c.notes]:null].filter(Boolean).map(([k,v])=>`<div class="dr"><span class="dl">${k}</span><span class="dv">${v}</span></div>`).join('')}
+  </div>
+  <div class="ds"><div class="ds-t"><span>Facturation</span><button class="btn-s" onclick="addFac(${c.id})">+ Ajouter</button></div>
+    ${c.facturations.map(f=>{
+      const dc=f.statut==='payé'?'paye':f.statut==='en attente'?'attente':'todo';
+      const bc=f.statut==='payé'?'b-green':f.statut==='en attente'?'b-yellow':'b-gray';
+      return `<div class="fac-row"><div class="fac-dot ${dc}"></div><span style="flex:1">${f.label}</span><span style="font-weight:500">${fmt(f.montant)}</span><span class="badge ${bc}">${f.statut}</span><button class="btn-s" onclick="cycleFac(${c.id},'${f.label.replace(/'/g,"\\'")}')">↻</button></div>`;
+    }).join('')}
+  </div>
+  <div class="ds"><div class="ds-t"><span>Incidents / Non-conformités</span><button class="btn-s" onclick="addInc(${c.id})">+ Signaler</button></div>${incH}</div>
+  <div class="ds"><div class="ds-t"><span>Prolongations de location</span><button class="btn-s" onclick="addProl(${c.id})">+ Prolonger</button></div>${prolH}</div>
+  <button class="btn" onclick="toggleChantier(${c.id})" style="margin-top:12px">${c.statut==='En cours'?'✓ Clôturer le chantier':'↺ Réouvrir le chantier'}</button>`;
+  $('page-chantiers').innerHTML=h;
+}
+
+function saveChantier(){
+  const client=$('c-client').value;if(!client)return;
+  S.chantiers.push({id:S.nextId++,client,type:$('c-type').value,montant:parseFloat($('c-montant').value)||0,cout:parseFloat($('c-cout').value)||0,montage:$('c-montage').value,demontage:$('c-demontage').value,equipe:$('c-equipe').value,factmode:$('c-factmode').value,notes:$('c-notes').value,statut:'En cours',facturations:[],incidents:[],prolongations:[]});
+  closeM('mod-chantier');['c-client','c-montant','c-cout','c-montage','c-demontage','c-equipe','c-notes'].forEach(id=>$(id).value='');
+  S.chantierView='list';renderChantiers();
+}
+function cycleFac(cid,label){
+  const c=S.chantiers.find(x=>x.id===cid);if(!c)return;
+  const f=c.facturations.find(x=>x.label===label);if(!f)return;
+  const cy=['à facturer','en attente','payé'];f.statut=cy[(cy.indexOf(f.statut)+1)%cy.length];
+  renderDetail(cid);
+}
+function addFac(cid){
+  const label=prompt('Libellé :');if(!label)return;
+  const montant=parseFloat(prompt('Montant HT (€) :')||'0');
+  S.chantiers.find(x=>x.id===cid).facturations.push({label,montant,statut:'à facturer'});renderDetail(cid);
+}
+function addInc(cid){
+  const type=prompt('Type (NC EPI / Défaut ancrage / Autre) :');if(!type)return;
+  const desc=prompt('Description :')||'';
+  S.chantiers.find(x=>x.id===cid).incidents.push({date:today(),type,desc,photo:null});renderDetail(cid);
+}
+function addProl(cid){
+  const date=prompt('Nouvelle date démontage (AAAA-MM-JJ) :');if(!date)return;
+  const montant=parseFloat(prompt('Montant prolongation HT (€) :')||'0');
+  const motif=prompt('Motif :')||'';
+  const c=S.chantiers.find(x=>x.id===cid);
+  c.demontage=date;c.montant+=montant;c.prolongations.push({date,montant,motif});renderDetail(cid);
+}
+function toggleChantier(cid){
+  const c=S.chantiers.find(x=>x.id===cid);
+  c.statut=c.statut==='En cours'?'Terminé':'En cours';renderDetail(cid);
+}
+
+// ─── TODOS ──────────────────────────────────────────
+function updateBadge(){
+  const u=S.todos.filter(t=>t.statut!=='Fait'&&t.echeance&&new Date(t.echeance)<=new Date(Date.now()+86400000*2)).length;
+  $('nb-todos').textContent=`✅ Tâches${u>0?' ('+u+')':''}`;
+}
+function renderTodos(){
+  const filts=['Tous','À faire','En cours','Fait','Haute','Moyenne','Basse'];
+  const todos=S.todos.filter(t=>{
+    const f=S.todoFilter;
+    if(f==='Tous')return true;
+    if(['À faire','En cours','Fait'].includes(f))return t.statut===f;
+    return t.priorite===f;
+  });
+  const retard=S.todos.filter(t=>t.statut!=='Fait'&&t.echeance&&new Date(t.echeance)<new Date()).length;
+  const urgents=S.todos.filter(t=>t.statut!=='Fait'&&t.echeance&&new Date(t.echeance)<=new Date(Date.now()+86400000*2)).length;
+  let h=`<div class="kg">
+    <div class="kc"><div class="kl">Total</div><div class="kv">${S.todos.length}</div></div>
+    <div class="kc"><div class="kl">À faire</div><div class="kv">${S.todos.filter(t=>t.statut==='À faire').length}</div></div>
+    <div class="kc"><div class="kl">En cours</div><div class="kv blue">${S.todos.filter(t=>t.statut==='En cours').length}</div></div>
+    <div class="kc"><div class="kl">Urgentes (48h)</div><div class="kv" style="color:${urgents>0?'var(--danger)':'inherit'}">${urgents}</div></div>
+  </div>`;
+  if(retard>0)h+=`<div class="alert alert-d">⚠️ ${retard} tâche(s) en retard</div>`;
+  h+=`<div class="sh">
+    <div class="filter-bar">${filts.map(f=>`<button class="filt${S.todoFilter===f?' active':''}" onclick="S.todoFilter='${f}';renderTodos()">${f}</button>`).join('')}</div>
+    <button class="btn-p" onclick="openM('mod-todo')">+ Nouvelle tâche</button>
+  </div>`;
+  if(!todos.length){h+=`<div style="text-align:center;padding:32px;color:var(--text3)">Aucune tâche pour ce filtre</div>`;}
+  todos.forEach(t=>{
+    const enR=t.statut!=='Fait'&&t.echeance&&new Date(t.echeance)<new Date();
+    const urg=t.statut!=='Fait'&&t.echeance&&new Date(t.echeance)<=new Date(Date.now()+86400000*2);
+    const cbC=t.statut==='Fait'?'done':t.statut==='En cours'?'doing':'';
+    const cbT=t.statut==='Fait'?'✓':t.statut==='En cours'?'→':'';
+    const echC=enR?'var(--danger)':urg?'var(--yellow)':'var(--text3)';
+    h+=`<div class="todo-card${t.statut==='Fait'?' fait':''}" style="border-left-color:${PRIO_COLOR[t.priorite]}${enR?';border-color:rgba(239,68,68,.4)':''}">
+      <div style="display:flex;align-items:flex-start;gap:10px">
+        <button class="todo-cb ${cbC}" onclick="cycleTodo(${t.id})" title="Changer statut" aria-label="Changer statut">${cbT}</button>
+        <div style="flex:1;min-width:0">
+          <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:5px">
+            <span class="todo-title${t.statut==='Fait'?' done-txt':''}">${t.titre}</span>
+            ${badge(t.statut)}
+            <span class="badge" style="background:${PRIO_COLOR[t.priorite]}22;color:${PRIO_COLOR[t.priorite]}">${t.priorite}</span>
+            <span class="badge b-gray">${t.type}</span>
+          </div>
+          <div class="todo-meta">
+            ${t.contact?`<span>👤 ${t.contact}${t.tel?' · '+t.tel:''}</span>`:''}
+            ${t.devisLie?`<span>📋 ${t.devisLie}</span>`:''}
+            ${t.echeance?`<span style="color:${echC}">📅 ${t.echeance}${enR?' — EN RETARD':''}</span>`:''}
+          </div>
+          ${t.notes?`<div style="font-size:11px;color:var(--text3);margin-top:5px;font-style:italic">${t.notes}</div>`:''}
+          ${t.statut!=='Fait'?`<div class="todo-actions">
+            ${t.tel?`<a href="tel:${t.tel}" class="btn-s" style="color:var(--green)">📞 Appeler</a>`:''}
+            ${t.email?`<a href="mailto:${t.email}" class="btn-s" style="color:var(--blue)">✉️ Email</a>`:''}
+            <button class="btn-s" style="color:var(--green)" onclick="cycleTodo(${t.id})">${t.statut==='À faire'?'→ Démarrer':'✓ Terminer'}</button>
+          </div>`:''}
+        </div>
+        <button class="btn-s" style="color:var(--danger);flex-shrink:0" onclick="deleteTodo(${t.id})">✕</button>
+      </div>
+    </div>`;
+  });
+  $('page-todos').innerHTML=h;
+}
+function cycleTodo(id){
+  const t=S.todos.find(x=>x.id===id);if(!t)return;
+  const cy=['À faire','En cours','Fait'];t.statut=cy[(cy.indexOf(t.statut)+1)%cy.length];
+  renderTodos();updateBadge();
+}
+function deleteTodo(id){S.todos=S.todos.filter(t=>t.id!==id);renderTodos();updateBadge();}
+function saveTodo(){
+  const titre=$('t-titre').value;if(!titre)return;
+  S.todos.push({id:S.nextId++,titre,type:$('t-type').value,priorite:$('t-prio').value,statut:$('t-statut').value,echeance:$('t-ech').value,contact:$('t-contact').value,email:$('t-email').value,tel:$('t-tel').value,devisLie:$('t-devis').value,notes:$('t-notes').value,creeLe:today()});
+  closeM('mod-todo');['t-titre','t-ech','t-contact','t-email','t-tel','t-devis','t-notes'].forEach(id=>$(id).value='');
+  renderTodos();updateBadge();
+}
+function createRelance(id){
+  const d=S.devis.find(x=>x.id===id);if(!d)return;
+  $('t-titre').value=`Relancer ${d.client} — ${d.type}`;
+  $('t-type').value='Relance devis';
+  $('t-prio').value=dSince(d.date)>14?'Haute':'Moyenne';
+  $('t-contact').value=d.contact;$('t-email').value=d.email;$('t-tel').value=d.tel;
+  $('t-devis').value=`${d.type} — ${fmt(d.montant)}`;
+  $('t-ech').value=new Date(Date.now()+86400000).toISOString().slice(0,10);
+  openM('mod-todo');
+}
+
+// ─── CONTACTS ───────────────────────────────────────
+function renderContacts(){
+  if(!S.gcConnected||!S.contacts.length){
+    $('page-contacts').innerHTML=`<div class="alert alert-i">ℹ️ Connecte Google Contacts via le bouton en haut de la page pour voir tes contacts ici.</div>`;return;
+  }
+  const q=($('contact-search')||{value:''}).value||'';
+  const f=q?S.contacts.filter(c=>c.name.toLowerCase().includes(q.toLowerCase())||c.company.toLowerCase().includes(q.toLowerCase())||c.email.toLowerCase().includes(q.toLowerCase())):S.contacts;
+  let h=`<div style="display:flex;gap:10px;margin-bottom:14px;align-items:center">
+    <input id="contact-search" class="fi" placeholder="Rechercher un contact..." value="${q}" oninput="renderContacts()" style="max-width:280px">
+    <span style="font-size:12px;color:var(--text3)">${f.length} contacts</span>
+  </div>`;
+  f.slice(0,50).forEach(c=>{
+    h+=`<div class="contact-card">
+      <div class="contact-av">${inits(c.name)}</div>
+      <div style="flex:1;min-width:0">
+        <div style="font-weight:500;font-size:13px">${c.name}</div>
+        <div style="font-size:11px;color:var(--text3)">${[c.company,c.email,c.tel].filter(Boolean).join(' · ')}</div>
+      </div>
+      <button class="btn-s" style="color:var(--blue)" onclick="useContact('${c.name.replace(/'/g,"\\'")}','${c.email}','${c.tel}','${c.company.replace(/'/g,"\\'")}')">+ Devis</button>
+    </div>`;
+  });
+  if(f.length>50)h+=`<div style="text-align:center;padding:12px;font-size:12px;color:var(--text3)">Affichage limité à 50 — affinez la recherche</div>`;
+  $('page-contacts').innerHTML=h;
+}
+function useContact(name,email,tel,company){
+  $('d-client').value=company||name;$('d-contact').value=company?name:'';$('d-email').value=email;$('d-tel').value=tel;
+  nav('pipeline');openM('mod-devis');
+}
+
+// ─── AUTOCOMPLETE ───────────────────────────────────
+function ac(input,lid){
+  const list=$(lid);const q=input.value.toLowerCase();
+  if(!S.contacts.length||q.length<1){list.style.display='none';return;}
+  const res=S.contacts.filter(c=>c.name.toLowerCase().includes(q)||c.company.toLowerCase().includes(q)||c.email.toLowerCase().includes(q)).slice(0,7);
+  if(!res.length){list.style.display='none';return;}
+  list.innerHTML=res.map(c=>`<div class="ac-item" onmousedown="acSel('${c.name.replace(/'/g,"\\'")}','${c.email}','${c.tel}','${c.company.replace(/'/g,"\\'")}','${lid}')"><div class="ac-n">${c.company||c.name}</div><div class="ac-d">${c.name}${c.email?' · '+c.email:''}${c.tel?' · '+c.tel:''}</div></div>`).join('');
+  list.style.display='block';
+}
+function acSel(name,email,tel,company,lid){
+  $(lid).style.display='none';const d=company||name;
+  if(lid==='ac-d'){$('d-client').value=d;$('d-contact').value=company?name:'';$('d-email').value=email;$('d-tel').value=tel;}
+  if(lid==='ac-c'){$('c-client').value=d;}
+  if(lid==='ac-t'){$('t-contact').value=name;$('t-email').value=email;$('t-tel').value=tel;}
+}
+document.addEventListener('click',e=>{if(!e.target.closest('.ac-wrap'))document.querySelectorAll('.ac-list').forEach(l=>l.style.display='none');});
+
+// ─── GOOGLE AUTH ────────────────────────────────────
+function gcAuth(){
+  if(S.gcConnected){gcSync();return;}
+  $('gc-txt').textContent='Chargement...';
+  if(!window.google){
+    const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';
+    s.onload=()=>gcInit();s.onerror=()=>$('gc-txt').textContent='Erreur chargement';
+    document.head.appendChild(s);
+  }else gcInit();
+}
+function gcInit(){
+  try{
+    google.accounts.oauth2.initTokenClient({client_id:CLIENT_ID,scope:'https://www.googleapis.com/auth/contacts.readonly',
+      callback:r=>{if(r.error){$('gc-txt').textContent='Autorisation refusée';return;}S.gcToken=r.access_token;S.gcConnected=true;gcSync();}
+    }).requestAccessToken();
+  }catch{$('gc-txt').textContent='Erreur OAuth — ajoutez cette URL dans Google Cloud Console';}
+}
+async function gcSync(){
+  $('gc-dot').className='gc-dot';$('gc-txt').textContent='Synchronisation...';
+  try{
+    let all=[],pt='';
+    do{
+      const r=await fetch(`https://people.googleapis.com/v1/people/me/connections?personFields=names,emailAddresses,phoneNumbers,organizations&pageSize=200${pt?'&pageToken='+pt:''}`,{headers:{Authorization:'Bearer '+S.gcToken}});
+      if(!r.ok)throw new Error();const data=await r.json();
+      (data.connections||[]).forEach(p=>all.push({resourceName:p.resourceName,name:p.names?.[0]?.displayName||'Sans nom',email:p.emailAddresses?.[0]?.value||'',tel:p.phoneNumbers?.[0]?.value||'',company:p.organizations?.[0]?.name||''}));
+      pt=data.nextPageToken||'';
+    }while(pt);
+    S.contacts=all;
+    $('gc-dot').className='gc-dot on';$('gc-txt').textContent=`${all.length} contacts synchronisés`;
+    $('gc-btn').style.display='none';$('gc-sync').style.display='inline-flex';$('gc-dis').style.display='inline-flex';
+    $('gc-count').style.display='inline';$('gc-count').textContent=all.length+' contacts';
+  }catch{$('gc-txt').textContent='Erreur de synchronisation';}
+}
+function gcDisconnect(){
+  if(window.google&&S.gcToken)google.accounts.oauth2.revoke(S.gcToken);
+  S.gcConnected=false;S.gcToken=null;S.contacts=[];
+  $('gc-dot').className='gc-dot';$('gc-txt').textContent='Déconnecté';
+  $('gc-btn').style.display='inline-flex';$('gc-sync').style.display='none';$('gc-dis').style.display='none';$('gc-count').style.display='none';
+}
+
+// ─── ANALYTICS ──────────────────────────────────────
+let charts={};
+function dc(id){if(charts[id]){charts[id].destroy();delete charts[id];}}
+function renderAnalytics(){
+  const tabs=['ca','marges','clients','types'];
+  $('page-analytics').innerHTML=`<div class="sub-tabs">${tabs.map(t=>`<button class="sub-tab${S.anTab===t?' active':''}" onclick="S.anTab='${t}';renderAnalytics()">${t==='ca'?'CA & Objectifs':t==='marges'?'Marges':t==='clients'?'Top clients':'Types de devis'}</button>`).join('')}</div><div id="an-c"></div>`;
+  if(S.anTab==='ca')renderAnCA();
+  if(S.anTab==='marges')renderAnMarges();
+  if(S.anTab==='clients')renderAnClients();
+  if(S.anTab==='types')renderAnTypes();
+}
+function renderAnCA(){
+  const caData=[0,0,0,14200,23900,0,0,0,0,0,0,0];
+  const months=['Jan','Fév','Mar','Avr','Mai','Jun','Jul','Aoû','Sep','Oct','Nov','Déc'];
+  const totalCA=caData.reduce((s,v)=>s+v,0);
+  $('an-c').innerHTML=`<div class="kg">
+    <div class="kc"><div class="kl">CA réalisé</div><div class="kv red">${fmt(totalCA)}</div></div>
+    <div class="kc"><div class="kl">Objectif annuel</div><div class="kv">${fmt(S.objectif)}</div></div>
+    <div class="kc"><div class="kl">Avancement</div><div class="kv blue">${Math.round(totalCA/S.objectif*100)}%</div></div>
+    <div class="kc"><div class="kl">Reste à faire</div><div class="kv">${fmt(Math.max(0,S.objectif-totalCA))}</div></div>
+  </div>
+  <div style="margin-bottom:10px;font-size:12px;color:var(--text3)">Objectif : <button onclick="changeObj()" style="background:none;border:none;color:var(--blue);cursor:pointer;font-size:12px;text-decoration:underline;font-family:inherit">modifier (${fmt(S.objectif)})</button></div>
+  <div style="display:flex;gap:14px;margin-bottom:8px;font-size:11px;color:var(--text3)">
+    <span><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#CC0000;margin-right:4px;vertical-align:middle"></span>CA réalisé</span>
+    <span><span style="display:inline-block;width:20px;height:2px;background:#1A3764;margin-right:4px;vertical-align:middle"></span>Objectif mensuel</span>
+  </div>
+  <div style="position:relative;width:100%;height:200px"><canvas id="chart-ca" role="img" aria-label="CA mensuel vs objectif">Évolution mensuelle CA vs objectif.</canvas></div>`;
+  dc('ca');charts['ca']=new Chart($('chart-ca'),{type:'bar',data:{labels:months,datasets:[{label:'CA',data:caData,backgroundColor:'#CC0000',borderRadius:3},{label:'Obj',data:Array(12).fill(Math.round(S.objectif/12)),type:'line',borderColor:'#1A3764',backgroundColor:'transparent',tension:.3,pointRadius:2,borderWidth:1.5}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{autoSkip:false,font:{size:10}},grid:{display:false}},y:{ticks:{callback:v=>fmt(v),font:{size:10}},grid:{color:'rgba(255,255,255,0.05)'}}}}});
+}
+function changeObj(){const v=parseFloat(prompt('Objectif annuel HT (€) :',S.objectif));if(v>0){S.objectif=v;renderAnCA();}}
+function renderAnMarges(){
+  const ch=S.chantiers;const mt=ch.reduce((s,c)=>s+(c.montant-c.cout),0);const cat=ch.reduce((s,c)=>s+c.montant,0);
+  $('an-c').innerHTML=`<div class="kg">
+    <div class="kc"><div class="kl">Marge totale</div><div class="kv green">${fmt(mt)}</div></div>
+    <div class="kc"><div class="kl">Taux moyen</div><div class="kv blue">${cat?Math.round(mt/cat*100):0}%</div></div>
+  </div>
+  <div class="tw"><table><thead><tr><th>Client</th><th>Type</th><th>Montant signé</th><th>Coût direct</th><th>Marge</th><th>Taux</th></tr></thead><tbody>
+    ${ch.map(c=>`<tr><td style="font-weight:500">${c.client}</td><td style="color:var(--text2)">${c.type}</td><td>${fmt(c.montant)}</td><td style="color:var(--text3)">${fmt(c.cout)}</td><td style="color:var(--green);font-weight:500">${fmt(c.montant-c.cout)}</td><td style="color:var(--green)">${c.montant?Math.round((c.montant-c.cout)/c.montant*100):0}%</td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+function renderAnClients(){
+  const all=[...S.devis,...S.chantiers.map(c=>({client:c.client,montant:c.montant,statut:'Gagné'}))];
+  const bc={};all.forEach(d=>{if(!bc[d.client])bc[d.client]={ca:0,nb:0,g:0};bc[d.client].nb++;if(d.statut==='Gagné'){bc[d.client].ca+=d.montant;bc[d.client].g++;}});
+  const top=Object.entries(bc).sort((a,b)=>b[1].ca-a[1].ca).slice(0,5);
+  $('an-c').innerHTML=`<div class="tw"><table><thead><tr><th>Client</th><th>CA réalisé</th><th>Devis gagnés</th><th>Total devis</th></tr></thead><tbody>
+    ${top.map(([c,v])=>`<tr><td style="font-weight:500">${c}</td><td style="color:var(--green);font-weight:500">${fmt(v.ca)}</td><td>${v.g}</td><td>${v.nb}</td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+function renderAnTypes(){
+  const bt={};
+  [...S.devis,...S.chantiers.map(c=>({type:c.type,statut:'Gagné',montant:c.montant}))].forEach(d=>{if(!bt[d.type])bt[d.type]={total:0,g:0,ca:0};bt[d.type].total++;if(d.statut==='Gagné'){bt[d.type].g++;bt[d.type].ca+=d.montant;}});
+  $('an-c').innerHTML=`<div class="tw"><table><thead><tr><th>Type</th><th>Devis</th><th>Gagnés</th><th>Taux</th><th>CA réalisé</th></tr></thead><tbody>
+    ${Object.entries(bt).sort((a,b)=>b[1].ca-a[1].ca).map(([type,v])=>`<tr><td style="font-weight:500">${type}</td><td>${v.total}</td><td>${v.g}</td><td><div style="display:flex;align-items:center;gap:6px"><div class="pb-w"><div class="pb" style="width:${v.total?Math.round(v.g/v.total*100):0}%"></div></div>${v.total?Math.round(v.g/v.total*100):0}%</div></td><td style="color:var(--green);font-weight:500">${fmt(v.ca)}</td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+
+// ─── INIT ───────────────────────────────────────────
+document.querySelectorAll('.modal-bg').forEach(bg=>bg.addEventListener('click',e=>{if(e.target===bg)bg.classList.remove('open');}));
+renderPipeline();updateBadge();
+</script>
+</body>
+</html>
